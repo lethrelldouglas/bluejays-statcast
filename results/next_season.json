@@ -1,0 +1,18 @@
+{
+  "hitters": 296,
+  "min_bbe_each_season": 100,
+  "balls_2025": 123846,
+  "r_with_2026_actual": {
+    "2025 actual results": 0.48,
+    "My 2025 expected wOBA": 0.547,
+    "Statcast 2025 expected wOBA": 0.581
+  },
+  "expected_minus_actual_r": 0.068,
+  "bootstrap_95ci": [
+    -0.002,
+    0.145
+  ],
+  "share_resamples_expected_better": 0.97,
+  "luckiest_fifth_change_pts": -36.4,
+  "unluckiest_fifth_change_pts": 30.5
+}

@@ -1,6 +1,6 @@
 # Blue Jays 2026: Who Hit Better (or Worse) Than Their Contact Deserved?
 
-An expected-outcome model for batted balls, built from scratch on every ball put in play in the 2026 MLB regular season (Statcast, 124,611 batted balls), and used to separate the Blue Jays hitters' quality of contact from their luck.
+An expected-outcome model for batted balls, built from scratch on every ball put in play in the 2026 MLB regular season (Statcast, 124,611 batted balls), and used to separate the Blue Jays hitters' quality of contact from their luck. Tested on the next season too: a hitter's 2025 expected numbers predicted his 2026 results better than his actual 2025 results did.
 
 Slides (4 pages): [Blue-Jays-2026-Contact-Analysis.pdf](Blue-Jays-2026-Contact-Analysis.pdf)
 
@@ -63,19 +63,38 @@ A hitter's results on contact mix two things: how well he hit the ball, and what
 
 ![Every team, actual minus expected](figures/4_teams.png)
 
+## The real test: does contact quality predict next season?
+
+Separating contact from luck only matters if contact is the part that lasts. So I scored every 2025 batted ball with the same model (123,846 balls, out-of-fold by game) and asked which 2025 number best predicts a hitter's **2026** wOBA on contact (296 hitters with 100+ batted balls in both seasons):
+
+| 2025 predictor | Correlation with 2026 actual |
+|---|---|
+| Actual 2025 results | 0.480 |
+| **My 2025 expected wOBA** | **0.547** |
+| Statcast's 2025 expected wOBA | 0.581 |
+
+![2025 actual vs expected as predictors of 2026](figures/5_next_season.png)
+
+- **Contact quality beats results as a predictor.** My expected wOBA beat actual results in 97% of 2,000 bootstrap resamples of hitters (95% interval for the gap: −0.002 to +0.145, so it's close to the line with one season of data, but consistent).
+- **Luck evens out.** The fifth of hitters who most out-hit their contact in 2025 dropped 36 points of wOBA on contact in 2026. The fifth who most under-hit theirs gained 31.
+- **Statcast's version predicts the next season better than mine (0.581 vs 0.547)**, even though mine tracks *same-season* results more closely (r = 0.832 vs 0.818, above). My reading: the pulled / centre / opposite feature helps describe what happened this season, partly because some of it varies from year to year, while Statcast's sprint-speed adjustment captures something stable about the hitter. Adding sprint speed is the obvious next step.
+- **Blue Jays examples** (`results/jays_2025_to_2026.csv`): Andrés Giménez under-hit his contact by 47 points in 2025 and bounced from .288 to .323 in 2026. Tyler Heineman over-hit his by 74 and fell from .379 to .211. Not every case fits: Vladimir Guerrero Jr. matched his contact in 2025 (.402) and still dropped to .319 in 2026, which is why 2026 is the season his contact says he was unlucky.
+
 ## Limitations
 
 - **wOBA on contact only.** Strikeouts and walks aren't batted balls, so this says nothing about plate discipline.
 - **No sprint speed or park.** Fast runners beat out more grounders, and some parks turn fly balls into home runs. Both would improve the model; neither is in this version.
 - **Small samples.** 100–200 batted balls is a noisy sample. Treat the differences as a starting point for video and scouting, not a conclusion.
-- **One season.** The model is trained and evaluated within 2026. The natural next test is whether expected wOBA predicts 2027 results better than actual wOBA does.
+- **Two seasons.** The predictive test uses one season pair (2025 → 2026). More seasons would tighten the interval.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-python fetch_data.py   # downloads ~125k batted balls from Baseball Savant (about 3 minutes)
-python analysis.py     # trains the models, writes figures/ and results/
+python fetch_data.py 2026      # downloads ~125k batted balls from Baseball Savant (about 3 minutes)
+python fetch_data.py 2025      # the previous season, for the predictive test
+python analysis.py             # trains the models, writes figures/ and results/
+python predict_next_season.py  # does 2025 contact quality predict 2026?
 ```
 
 Data: [Baseball Savant](https://baseballsavant.mlb.com/) Statcast search export (public). Built by Lethrell Douglas.

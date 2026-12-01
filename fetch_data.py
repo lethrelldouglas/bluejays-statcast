@@ -1,17 +1,20 @@
 """Download every batted ball from the 2026 MLB regular season from Baseball Savant.
 
 Savant's CSV export returns at most 25,000 rows per request, so the season is
-pulled one week at a time and saved to data/batted_balls_2026.csv.
+pulled one week at a time and saved to data/batted_balls_<season>.csv.
+Usage: python fetch_data.py [2025|2026]   (default 2026)
 """
 import io
+import sys
 import time
 from datetime import date, timedelta
 
 import pandas as pd
 import requests
 
-SEASON = 2026
-START, END = date(2026, 3, 20), date(2026, 10, 5)
+SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
+SEASON_DATES = {2025: (date(2025, 3, 15), date(2025, 10, 1)), 2026: (date(2026, 3, 20), date(2026, 10, 5))}
+START, END = SEASON_DATES[SEASON]
 URL = "https://baseballsavant.mlb.com/statcast_search/csv"
 COLUMNS = [
     "game_date", "game_pk", "player_name", "batter", "pitcher", "stand", "p_throws",
@@ -52,7 +55,7 @@ def main():
     data = pd.concat([f for f in frames if len(f)], ignore_index=True)
     keep = [c for c in COLUMNS if c in data.columns]
     data = data[keep].drop_duplicates()
-    data.to_csv("data/batted_balls_2026.csv", index=False)
+    data.to_csv(f"data/batted_balls_{SEASON}.csv", index=False)
     print(f"Saved {len(data):,} batted balls")
 
 
